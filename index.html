@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buzón Ciudadano Comunitario - Prototipo de Participación</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --secondary: #004E89;
+            --accent: #F7F7F9;
+            --dark: #1A1A2E;
+            --success: #38B000;
+            --warning: #FFA62B;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--accent);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--secondary) 0%, #003D6B 100%);
+            color: white;
+            padding: 5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        .hero .subtitle {
+            font-size: 1.4rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            animation: slideDown 0.8s ease-out 0.2s backwards;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.6rem 1.8rem;
+            border-radius: 30px;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            animation: slideDown 0.8s ease-out 0.4s backwards;
+            font-size: 0.95rem;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            padding: 1.2rem 2rem;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 600;
+            transition: color 0.3s;
+            position: relative;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Sections */
+        section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 5rem 2rem;
+        }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--secondary);
+            margin-bottom: 3.5rem;
+            font-size: 1.15rem;
+            font-weight: 500;
+        }
+
+        /* Problema Grid */
+        .problema-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            margin-top: 2.5rem;
+        }
+
+        .problema-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-top: 5px solid var(--primary);
+        }
+
+        .problema-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+        }
+
+        .problema-card h3 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .problema-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .problema-card li {
+            padding: 0.7rem 0;
+            padding-left: 2rem;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .problema-card li::before {
+            content: '⚠️';
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Buzón Demo */
+        .buzon-demo {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            color: white;
+            padding: 4rem;
+            border-radius: 25px;
+            margin: 3rem 0;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+
+        .buzon-demo h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .buzon-demo p {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            opacity: 0.95;
+            font-size: 1.05rem;
+        }
+
+        .input-group {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 18px;
+            margin-bottom: 2rem;
+        }
+
+        .input-group label {
+            display: block;
+            color: var(--dark);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+        }
+
+        .input-group textarea {
+            width: 100%;
+            padding: 1.2rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .enviar-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1.2rem 3.5rem;
+            font-size: 1.15rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 8px 20px rgba(255,107,53,0.3);
+        }
+
+        .enviar-btn:hover {
+            background: #FF8555;
+            transform: scale(1.05);
+            box-shadow: 0 12px 30px rgba(255,107,53,0.4);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .step {
+            background: rgba(255,255,255,0.15);
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s;
+        }
+
+        .step:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .step-number {
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            margin: 0 auto 1.2rem;
+            font-size: 1.3rem;
+        }
+
+        .step h4 {
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+
+        /* DDHH Cards */
+        .ddhh-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .ddhh-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border-top: 5px solid var(--success);
+            transition: transform 0.3s;
+        }
+
+        .ddhh-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .ddhh-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .ddhh-card .article {
+            background: var(--secondary);
+            color: white;
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        .ddhh-card h3 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .ddhh-card .status {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-top: 1.2rem;
+        }
+
+        .status.fortalecido {
+            background: #E5F9F0;
+            color: var(--success);
+        }
+
+        /* Instituciones */
+        .instituciones-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .institucion-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .institucion-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .institucion-icon {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--primary), var(--warning));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1.5rem;
+        }
+
+        .rating {
+            font-size: 1.8rem;
+            margin: 1.2rem 0;
+        }
+
+        .institucion-card h4 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        /* Problemas actuales */
+        .problemas-list {
+            background: #FEF2F2;
+            padding: 2.5rem;
+            border-radius: 20px;
+            border-left: 6px solid #EF4444;
+            margin-top: 3rem;
+        }
+
+        .problemas-list h3 {
+            color: #DC2626;
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .problemas-list ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .problemas-list li {
+            padding: 0.8rem 0;
+            padding-left: 2rem;
+            position: relative;
+            font-weight: 500;
+        }
+
+        .problemas-list li::before {
+            content: '📉';
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+        }
+
+        /* Solución Grid */
+        .solucion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .solucion-card {
+            background: linear-gradient(135deg, white, #F9FAFB);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border-left: 6px solid var(--success);
+        }
+
+        .solucion-card h3 {
+            color: var(--success);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.3rem;
+        }
+
+        .solucion-card h4 {
+            color: var(--dark);
+            margin: 1.2rem 0 0.8rem;
+            font-weight: 600;
+        }
+
+        .solucion-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .solucion-card li {
+            padding: 0.5rem 0;
+            padding-left: 1.8rem;
+            position: relative;
+        }
+
+        .solucion-card li::before {
+            content: '✔';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        /* Frase Final */
+        .frase-final {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+            margin-top: 5rem;
+            border-radius: 25px;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .frase-final p {
+            font-size: 1.4rem;
+            line-height: 1.8;
+            font-weight: 500;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-top: 5rem;
+        }
+
+        footer p {
+            opacity: 0.8;
+            margin: 0.5rem 0;
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .hero .subtitle {
+                font-size: 1.1rem;
+            }
+
+            nav ul {
+                gap: 1.5rem;
+            }
+
+            section {
+                padding: 3rem 1.5rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .buzon-demo {
+                padding: 2.5rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="hero-content">
+            <div class="badge">PROTOTIPO DE PARTICIPACIÓN E INCIDENCIA CIUDADANA</div>
+            <h1>📮 Buzón Ciudadano Comunitario</h1>
+            <p class="subtitle">Un espacio seguro para que tu voz sea escuchada y las instituciones respondan</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="#problema">El Problema</a></li>
+            <li><a href="#buzon">El Buzón</a></li>
+            <li><a href="#ddhh">Derechos Humanos</a></li>
+            <li><a href="#instituciones">Instituciones</a></li>
+            <li><a href="#solucion">Nuestra Solución</a></li>
+        </ul>
+    </nav>
+
+    <!-- Problema Section -->
+    <section id="problema">
+        <h2 class="section-title">El Problema Identificado</h2>
+        <p class="section-subtitle">Baja participación ciudadana y falta de respuesta institucional en la comunidad</p>
+        
+        <div class="problema-grid">
+            <div class="problema-card">
+                <h3>🟠 Falta de Canales de Expresión</h3>
+                <p>Muchas personas no saben dónde expresar sus problemas, ideas o inconformidades de manera formal y segura.</p>
+                <ul>
+                    <li>Opiniones ignoradas</li>
+                    <li>Desconfianza en las instituciones</li>
+                    <li>Poca participación juvenil</li>
+                    <li>Falta de seguimiento a propuestas</li>
+                </ul>
+            </div>
+
+            <div class="problema-card">
+                <h3>📊 Datos Preocupantes</h3>
+                <ul>
+                    <li>Gran parte de la ciudadanía no participa porque siente que no es escuchada</li>
+                    <li>Jóvenes desconocen los mecanismos de participación</li>
+                    <li>Las propuestas comunitarias no reciben respuesta</li>
+                    <li>Aumenta la apatía ciudadana</li>
+                </ul>
+            </div>
+
+            <div class="problema-card">
+                <h3>⚖️ Impacto Social y Democrático</h3>
+                <ul>
+                    <li>Debilitamiento de la participación ciudadana</li>
+                    <li>Pérdida de confianza institucional</li>
+                    <li>Menor control ciudadano</li>
+                    <li>Afectación a la democracia local</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Buzón Demo -->
+    <section id="buzon">
+        <h2 class="section-title">Buzón Ciudadano Comunitario</h2>
+        <p class="section-subtitle">Prototipo de participación e incidencia ciudadana</p>
+
+        <div class="buzon-demo">
+            <h3>📮 Prototipo del Buzón Ciudadano</h3>
+            <p>Envía aquí tu opinión, problema o propuesta para mejorar tu comunidad</p>
+            
+            <div class="input-group">
+                <label>Tu mensaje:</label>
+                <textarea placeholder='Ejemplo: "El parque del barrio necesita mantenimiento y mejor iluminación"'></textarea>
+            </div>
+
+            <button class="enviar-btn">🔘 Enviar mensaje</button>
+
+            <div class="steps-grid">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h4>Recepción del mensaje</h4>
+                    <p>La comunidad deposita ideas, quejas o propuestas</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h4>Revisión institucional</h4>
+                    <p>Una institución responsable analiza los mensajes</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h4>Respuesta pública</h4>
+                    <p>Se publican respuestas y compromisos</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h4>Seguimiento ciudadano</h4>
+                    <p>La comunidad puede verificar avances</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DD.HH. Section -->
+    <section id="ddhh">
+        <h2 class="section-title">Relación con Derechos Humanos</h2>
+        <p class="section-subtitle">Derechos fundamentales fortalecidos por la propuesta</p>
+
+        <div class="ddhh-grid">
+            <div class="ddhh-card">
+                <div class="icon">📘</div>
+                <span class="article">Art. 40 CP</span>
+                <h3>Derecho a la Participación</h3>
+                <p>Permite a las personas participar en las decisiones que afectan a su comunidad.</p>
+                <span class="status fortalecido">🟢 FORTALECIDO</span>
+            </div>
+
+            <div class="ddhh-card">
+                <div class="icon">🗣️</div>
+                <span class="article">Art. 20 CP</span>
+                <h3>Libertad de Expresión</h3>
+                <p>Garantiza expresar ideas y opiniones sin temor.</p>
+                <span class="status fortalecido">🟢 GARANTIZADO</span>
+            </div>
+
+            <div class="ddhh-card">
+                <div class="icon">📄</div>
+                <span class="article">Derecho Fundamental</span>
+                <h3>Derecho a ser Escuchado</h3>
+                <p>La propuesta crea un canal real para que la voz ciudadana tenga respuesta.</p>
+                <span class="status fortalecido">🟢 PROMOVIDO</span>
+            </div>
+
+            <div class="ddhh-card">
+                <div class="icon">💻</div>
+                <span class="article">4ta Generación</span>
+                <h3>Derechos Digitales Emergentes</h3>
+                <ul style="list-style: none; padding: 0; text-align: left;">
+                    <li style="padding: 0.5rem 0;">✔ Acceso a mecanismos digitales de participación</li>
+                    <li style="padding: 0.5rem 0;">✔ Comunicación directa con instituciones</li>
+                    <li style="padding: 0.5rem 0;">✔ Transparencia y seguimiento</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Instituciones -->
+    <section id="instituciones">
+        <h2 class="section-title">Institucionalidad Estatal</h2>
+        <p class="section-subtitle">Instituciones que intervienen en la propuesta</p>
+
+        <h3 style="color: var(--success); text-align: center; margin: 2rem 0; font-size: 1.8rem;">✅ Instituciones que pueden participar</h3>
+        <div class="instituciones-grid">
+            <div class="institucion-card">
+                <div class="institucion-icon">🏫</div>
+                <h4>Institución Educativa</h4>
+                <p>Recibe y responde propuestas escolares</p>
+                <div class="rating">⭐⭐⭐⭐⭐</div>
+                <p><strong>5/5</strong></p>
+            </div>
+
+            <div class="institucion-card">
+                <div class="institucion-icon">🏘️</div>
+                <h4>Junta de Acción Comunal</h4>
+                <p>Canaliza necesidades del barrio</p>
+                <div class="rating">⭐⭐⭐⭐</div>
+                <p><strong>4/5</strong></p>
+            </div>
+
+            <div class="institucion-card">
+                <div class="institucion-icon">🏛️</div>
+                <h4>Alcaldía Local / Municipal</h4>
+                <p>Evalúa propuestas comunitarias</p>
+                <div class="rating">⭐⭐⭐</div>
+                <p><strong>3/5</strong></p>
+            </div>
+        </div>
+
+        <div class="problemas-list">
+            <h3>❌ Problemas actuales</h3>
+            <ul>
+                <li>Falta de canales claros</li>
+                <li>Respuestas tardías</li>
+                <li>Bajo seguimiento ciudadano</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Solución -->
+    <section id="solucion">
+        <h2 class="section-title">Nuestra Propuesta de Solución</h2>
+        <p class="section-subtitle">Estrategia para fortalecer la participación ciudadana</p>
+
+        <div class="solucion-grid">
+            <div class="solucion-card">
+                <h3>📮 Buzón Ciudadano con Respuesta Institucional</h3>
+                <h4>¿Qué hacemos?</h4>
+                <ul>
+                    <li>Crear buzón físico y digital</li>
+                    <li>Garantizar lectura de mensajes</li>
+                    <li>Publicar respuestas institucionales</li>
+                    <li>Hacer seguimiento ciudadano</li>
+                </ul>
+            </div>
+
+            <div class="solucion-card">
+                <h3>🤝 Participación Comunitaria</h3>
+                <ul style="margin-top: 1rem;">
+                    <li>Opiniones ciudadanas reales</li>
+                    <li>Inclusión de jóvenes</li>
+                    <li>Diálogo respetuoso</li>
+                </ul>
+            </div>
+
+            <div class="solucion-card">
+                <h3>⚖️ Incidencia Ciudadana</h3>
+                <ul style="margin-top: 1rem;">
+                    <li>Propuestas llegan a instituciones</li>
+                    <li>Respuestas verificables</li>
+                    <li>Mayor transparencia</li>
+                </ul>
+            </div>
+
+            <div class="solucion-card">
+                <h3>🔬 Enfoque STEAM</h3>
+                <ul style="margin-top: 1rem;">
+                    <li>Ciencia: análisis de problemáticas</li>
+                    <li>Tecnología: buzón digital</li>
+                    <li>Ingeniería: diseño del sistema</li>
+                    <li>Arte: diseño visual</li>
+                    <li>Matemáticas: análisis de datos</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Frase Final -->
+    <section>
+        <div class="frase-final">
+            <p>🏁 El Buzón Ciudadano es una propuesta que fortalece la participación, promueve los derechos humanos y acerca a la comunidad a las instituciones mediante el diálogo y la transparencia.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p><strong>Buzón Ciudadano Comunitario</strong></p>
+        <p>Prototipo STEAM de Participación e Incidencia Ciudadana</p>
+        <p>Ciencias Políticas - Portafolio de Entregas</p>
+        <p style="margin-top: 1.5rem; opacity: 0.6; font-size: 0.9rem;">Este es un prototipo educativo creado como parte del portafolio de Ciencias Políticas</p>
+    </footer>
+
+    <script>
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Buzón demo interaction
+        document.querySelector('.enviar-btn').addEventListener('click', function() {
+            const textarea = document.querySelector('textarea');
+            const mensaje = textarea.value.trim();
+            
+            if (mensaje) {
+                alert('✅ MENSAJE ENVIADO (Demo)\n\n' +
+                      'Tu mensaje ha sido registrado:\n"' + mensaje + '"\n\n' +
+                      'En la versión completa:\n' +
+                      '1. Se guardaría en una base de datos\n' +
+                      '2. Una institución lo revisaría\n' +
+                      '3. Recibirías una respuesta pública\n' +
+                      '4. Podrías hacer seguimiento del avance\n\n' +
+                      'Este es un prototipo educativo.');
+                textarea.value = '';
+            } else {
+                alert('⚠️ Por favor escribe tu mensaje antes de enviar');
+            }
+        });
+
+        // Add animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'slideDown 0.6s ease-out';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
